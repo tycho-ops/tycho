@@ -22,6 +22,19 @@ curl -fsSL https://qtrn.io/install.sh | TYCHO_MODULES="forge security" bash
 
 Aucun runtime n'est nécessaire : le cœur embarque le sien (Bun).
 
+### Versions instables (canal next)
+
+Chaque push sur `develop` publie des pré-versions : le cœur dans la release glissante `next`,
+les modules sous le dist-tag `next`, numérotés `x.y.(z+1)-next.N`. Pour les utiliser sciemment :
+
+```bash
+curl -fsSL https://qtrn.io/install.sh | TYCHO_CHANNEL=next bash
+export TYCHO_CHANNEL=next        # modules aussi : tycho module add forge prend la plus récente de latest et next
+```
+
+Sur `next`, une pré-version compte comme la version qu'elle prépare dans une plage (`forge@^1.0.0`
+peut choisir `1.0.1-next.7`). Retirer `TYCHO_CHANNEL` et réinstaller les modules pour revenir au stable.
+
 ## Modules
 
 Chaque fonctionnalité est un module, un paquet npm `@tycho/<module>` que le cœur télécharge depuis
@@ -96,6 +109,7 @@ construit dont le `package.json` déclare le contrat `tycho`), à la place d'une
 | :--- | :--- | :--- |
 | `TYCHO_REGISTRY` | `https://qtrn.io/` | Registre npm servant `@tycho/*` (miroir, site isolé) |
 | `TYCHO_REGISTRY_TOKEN` | — | Jeton pour un registre privé |
+| `TYCHO_CHANNEL` | `stable` | `next` installe les pré-versions construites depuis `develop` (instables) |
 | `TYCHO_MODULES_DIR` | voir ci-dessus | Emplacement des modules |
 | `TYCHO_CONFIG_DIR` | `~/.config/tycho` | Emplacement des cibles enregistrées |
 | `TYCHO_ORG` | — | Organisation de la commande, à la place de l'organisation courante |
