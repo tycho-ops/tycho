@@ -89,7 +89,7 @@ export async function installModule(ctx: CoreContext, spec: string, token?: stri
    const { name, range } = parseSpec(spec);
    const packageName = `${MODULE_SCOPE}/${name}`;
    const packument = await fetchPackument(ctx.registry, packageName, token);
-   const selected = resolveVersion(packument, range);
+   const selected = resolveVersion(packument, range, ctx.channel);
    const tarball = await downloadTarball(selected.dist.tarball, token);
    assertIntegrity(tarball, selected.dist.integrity);
 

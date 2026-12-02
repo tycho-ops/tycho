@@ -22,6 +22,19 @@ curl -fsSL https://qtrn.io/install.sh | TYCHO_MODULES="forge security" bash
 
 No runtime is needed: the core embeds its own (Bun).
 
+### Unstable versions (next channel)
+
+Every push on `develop` publishes pre-releases: the core as the rolling release `next`, the
+modules under the `next` dist-tag, versioned `x.y.(z+1)-next.N`. To run them on purpose:
+
+```bash
+curl -fsSL https://qtrn.io/install.sh | TYCHO_CHANNEL=next bash
+export TYCHO_CHANNEL=next        # modules too: tycho module add forge takes the newest of latest and next
+```
+
+On `next`, a pre-release counts as the release it prepares in a range (`forge@^1.0.0` may select
+`1.0.1-next.7`). Unset `TYCHO_CHANNEL` and reinstall the modules to go back to stable.
+
 ## Modules
 
 Every feature is a module, an npm package `@tycho/<module>` that the core downloads from
@@ -95,6 +108,7 @@ confirmation as `ctx.confirm(action)`.
 | :--- | :--- | :--- |
 | `TYCHO_REGISTRY` | `https://qtrn.io/` | npm registry serving `@tycho/*` (mirror, air-gapped site) |
 | `TYCHO_REGISTRY_TOKEN` | — | Token for a private registry |
+| `TYCHO_CHANNEL` | `stable` | `next` installs pre-releases built from `develop` (unstable) |
 | `TYCHO_MODULES_DIR` | see above | Where modules are installed |
 | `TYCHO_CONFIG_DIR` | `~/.config/tycho` | Where targets are registered |
 | `TYCHO_ORG` | — | Organisation of the command, instead of the current one |
