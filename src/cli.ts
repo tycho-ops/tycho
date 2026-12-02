@@ -40,7 +40,14 @@ const GREEN = paint("\x1b[32m");
 const RESET = paint("\x1b[0m");
 
 const isRoot = typeof process.getuid === "function" && process.getuid() === 0;
-const ctx = createContext(process.env, isRoot);
+const ctx = ((): ReturnType<typeof createContext> => {
+   try {
+      return createContext(process.env, isRoot);
+   } catch (error) {
+      console.error(`${RED}✖${RESET} ${error instanceof Error ? error.message : String(error)}`);
+      process.exit(2);
+   }
+})();
 const token = process.env.TYCHO_REGISTRY_TOKEN || undefined;
 const leading = extractLeadingSelection(process.argv.slice(2));
 const interactive = Boolean(process.stdin.isTTY);
@@ -49,7 +56,7 @@ const [command, ...rest] = leading.rest;
 /** Prints the general help. */
 function printHelp(): void {
    const lock = readLock(ctx);
-   console.log(`${BOLD}Tycho ${CORE_VERSION}${RESET} ${DIM}(${ctx.mode} mode)${RESET}
+   console.log(`${BOLD}Tycho ${CORE_VERSION}${RESET} ${DIM}(${ctx.mode} mode, ${ctx.channel} channel)${RESET}
 
 Usage: tycho [-c <org>:<context>] [-o <org>] [-q] <command> [arguments]
 
@@ -77,6 +84,7 @@ Selection, for every module command:
 Each module command first prints the organisation and context (-q, TYCHO_BANNER=0 or
 tycho config set banner off to hide it). Destructive actions ask for confirmation
 (TYCHO_ASSUME_YES=1 to confirm without a terminal, in CI).
+TYCHO_CHANNEL=next installs pre-releases built from develop (unstable, for testing).
 
 Modules:`);
    for (const [name, description] of Object.entries(OFFICIAL_MODULES)) {
@@ -253,7 +261,7 @@ async function main(): Promise<number> {
       return 0;
    }
    if (command === "version" || command === "--version" || command === "-v") {
-      console.log(`tycho ${CORE_VERSION}`);
+      console.log(ctx.channel === "stable" ? `tycho ${CORE_VERSION}` : `tycho ${CORE_VERSION} (${ctx.channel} channel)`);
       return 0;
    }
    if (command === "module") {

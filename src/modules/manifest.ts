@@ -29,7 +29,7 @@ export interface ModulePackage {
 /**
  * Validates the contract of a module package, fail-fast.
  * @param pkg Module package.json.
- * @param coreVersion Version of the running core.
+ * @param coreVersion Version of the running core (a pre-release counts as its release).
  * @param allowedTrust Trust levels accepted by this core release.
  * @returns The validated contract.
  * @throws Error when the contract is missing, incomplete, incompatible or not trusted.
@@ -53,7 +53,8 @@ export function validateContract(
    if (!core) {
       throw new Error(`${pkg.name}: missing "tycho.core" range`);
    }
-   if (!Bun.semver.satisfies(coreVersion, core)) {
+   // A pre-release core (1.0.1-next.12) is checked as the release it prepares (1.0.1).
+   if (!Bun.semver.satisfies(coreVersion.split(/[-+]/)[0], core)) {
       throw new Error(`${pkg.name}@${pkg.version} requires core ${core}, running ${coreVersion}`);
    }
    if (!trust || !allowedTrust.includes(trust)) {
