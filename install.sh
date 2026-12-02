@@ -4,6 +4,9 @@
 #   curl -fsSL https://qtrn.io/install.sh | bash
 # Options (environment variables):
 #   TYCHO_VERSION=v1.0.0          version to install (default: v1.0.0)
+#   TYCHO_CHANNEL=next            unstable pre-release built from develop (same as
+#                                 TYCHO_VERSION=next); keep it exported so that modules
+#                                 come from the next channel too
 #   TYCHO_MODULES="forge security" modules to install right after the core
 #   TYCHO_BASE_URL=...            release mirror (default: git.qtrn.io releases)
 #   TYCHO_INSTALL_DIR=...         target directory (default: ~/.local/bin, or
@@ -12,7 +15,12 @@
 # ==============================================================================
 set -euo pipefail
 
-VERSION="${TYCHO_VERSION:-v1.0.0}"
+case "${TYCHO_CHANNEL:-stable}" in
+  stable) DEFAULT_VERSION="v1.0.0" ;;
+  next)   DEFAULT_VERSION="next" ;;
+  *)      echo "TYCHO_CHANNEL must be stable or next (got ${TYCHO_CHANNEL})" >&2; exit 1 ;;
+esac
+VERSION="${TYCHO_VERSION:-$DEFAULT_VERSION}"
 BASE_URL="${TYCHO_BASE_URL:-https://git.qtrn.io/tycho/tycho/releases/download/${VERSION}}"
 
 if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
@@ -78,4 +86,7 @@ case ":${PATH}:" in
   *":${INSTALL_DIR}:"*) ;;
   *) echo -e "Add ${BOLD}${INSTALL_DIR}${NC} to your PATH to run ${BOLD}tycho${NC}." ;;
 esac
+if [ "$VERSION" = "next" ]; then
+  echo -e "Unstable channel: ${BOLD}export TYCHO_CHANNEL=next${NC} so that modules come from it too."
+fi
 echo -e "Next: ${BOLD}tycho module add forge${NC} (see ${BOLD}tycho help${NC} for all modules)"

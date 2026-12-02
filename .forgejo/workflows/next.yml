@@ -1,0 +1,37 @@
+# Unstable core from develop: on every push, stamps x.y.(z+1)-next.N (scripts/next-version.ts),
+# tests, builds the four binaries and replaces the rolling prerelease `next` of this repository.
+# Installed with: curl -fsSL https://qtrn.io/install.sh | TYCHO_CHANNEL=next bash
+name: Next
+
+on:
+  push:
+    branches: ["develop"]
+
+jobs:
+  next:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+      - run: bun install --frozen-lockfile
+      - name: Stamp the next version
+        id: stamp
+        run: echo "version=$(bun run scripts/next-version.ts)" >> "$GITHUB_OUTPUT"
+      - run: bun run typecheck
+      - run: bun test
+      - run: bun run build:release
+      - name: Replace the next prerelease
+        env:
+          FORGEJO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FORGEJO_API: ${{ github.server_url }}/api/v1/repos/${{ github.repository }}
+          TAG: next
+          REPLACE: "1"
+          TARGET: ${{ github.sha }}
+          VERSION: ${{ steps.stamp.outputs.version }}
+        run: |
+          cp install.sh dist/install.sh
+          bun run scripts/publish-release.ts dist/tycho-linux-amd64 dist/tycho-linux-arm64 dist/tycho-darwin-amd64 dist/tycho-darwin-arm64 dist/SHA256SUMS dist/install.sh
