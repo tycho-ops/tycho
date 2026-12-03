@@ -27,5 +27,5 @@ jobs:
           FORGEJO_API: ${{ github.server_url }}/api/v1/repos/${{ github.repository }}
           TAG: ${{ github.ref_name }}
         run: |
-          cp install.sh dist/install.sh
-          bun run scripts/publish-release.ts dist/tycho-linux-amd64 dist/tycho-linux-arm64 dist/tycho-darwin-amd64 dist/tycho-darwin-arm64 dist/SHA256SUMS dist/install.sh
+          cp install.sh install.ps1 dist/
+          bun run scripts/publish-release.ts dist/tycho-linux-amd64 dist/tycho-linux-arm64 dist/tycho-darwin-amd64 dist/tycho-darwin-arm64 dist/tycho-windows-amd64.exe dist/SHA256SUMS dist/install.sh dist/install.ps1
