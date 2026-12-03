@@ -47,12 +47,17 @@ const NAME = /^[a-z0-9]([a-z0-9-]{0,40}[a-z0-9])?$/;
 
 /**
  * Directory of the core configuration.
- * @param env Process environment (`TYCHO_CONFIG_DIR`, `XDG_CONFIG_HOME`).
+ * Unix: `$XDG_CONFIG_HOME` or `~/.config`; Windows: `$XDG_CONFIG_HOME` when set, else `%APPDATA%`.
+ * @param env Process environment (`TYCHO_CONFIG_DIR`, `XDG_CONFIG_HOME`, `APPDATA`).
+ * @param platform Operating system (`process.platform`).
  * @returns The directory.
  */
-export function configDir(env: Record<string, string | undefined>): string {
+export function configDir(env: Record<string, string | undefined>, platform: NodeJS.Platform = process.platform): string {
    if (env.TYCHO_CONFIG_DIR) {
       return env.TYCHO_CONFIG_DIR;
+   }
+   if (platform === "win32") {
+      return join(env.XDG_CONFIG_HOME || env.APPDATA || join(homedir(), "AppData", "Roaming"), "tycho");
    }
    return join(env.XDG_CONFIG_HOME || join(homedir(), ".config"), "tycho");
 }

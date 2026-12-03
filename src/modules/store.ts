@@ -147,7 +147,8 @@ export function linkModule(ctx: CoreContext, path: string): LockEntry {
    const target = moduleDir(ctx, contract.module);
    mkdirSync(dirname(target), { recursive: true });
    rmSync(target, { recursive: true, force: true });
-   symlinkSync(source, target, "dir");
+   // A junction needs no admin rights nor Developer Mode on Windows; "dir" is ignored elsewhere.
+   symlinkSync(source, target, process.platform === "win32" ? "junction" : "dir");
    const entry: LockEntry = {
       package: pkg.name,
       version: pkg.version,

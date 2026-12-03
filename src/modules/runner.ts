@@ -5,6 +5,7 @@
 
 import { readFileSync } from "fs";
 import { join } from "path";
+import { pathToFileURL } from "url";
 import type { CoreContext } from "../core/context";
 import type { Confirm } from "../core/interaction";
 import type { TargetEntry, TargetResolution } from "../core/targets";
@@ -47,7 +48,8 @@ export async function runModule(ctx: CoreContext, name: string, command: string,
    const dir = moduleDir(ctx, name);
    const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf-8")) as ModulePackage;
    validateContract(pkg, ctx.version, ACCEPTED_TRUST);
-   const entry = await import(join(dir, pkg.main as string));
+   // A file:// URL: a bare Windows path (C:\...) is not a valid import specifier.
+   const entry = await import(pathToFileURL(join(dir, pkg.main as string)).href);
    if (typeof entry.run !== "function") {
       throw new Error(`${pkg.name} does not export a run(args, ctx) function`);
    }

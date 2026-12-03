@@ -43,20 +43,38 @@ export interface CoreContext {
 }
 
 /**
+ * Default directory of the installed modules.
+ * Unix: `/usr/local/share/tycho/modules` as root, else `$XDG_DATA_HOME` or `~/.local/share`.
+ * Windows: `$XDG_DATA_HOME` when set, else `%LOCALAPPDATA%` (no system mode on Windows).
+ * @param env Process environment.
+ * @param isRoot Whether the process runs as root.
+ * @param platform Operating system.
+ * @returns The directory.
+ */
+export function defaultModulesDir(env: NodeJS.ProcessEnv, isRoot: boolean, platform: NodeJS.Platform): string {
+   if (platform === "win32") {
+      const base = env.XDG_DATA_HOME || env.LOCALAPPDATA || join(homedir(), "AppData", "Local");
+      return join(base, "tycho", "modules");
+   }
+   if (isRoot) {
+      return "/usr/local/share/tycho/modules";
+   }
+   return join(env.XDG_DATA_HOME || join(homedir(), ".local", "share"), "tycho", "modules");
+}
+
+/**
  * Builds the execution context from the process environment.
  * `TYCHO_MODULES_DIR` and `TYCHO_REGISTRY` override the defaults (tests, air-gapped mirrors);
  * `TYCHO_CHANNEL=next` opts into pre-releases.
  * @param env Process environment.
  * @param isRoot Whether the process runs as root.
+ * @param platform Operating system (`process.platform`), for the default directories.
  * @returns The core context.
  * @throws Error when `TYCHO_CHANNEL` names an unknown channel.
  */
-export function createContext(env: NodeJS.ProcessEnv, isRoot: boolean): CoreContext {
+export function createContext(env: NodeJS.ProcessEnv, isRoot: boolean, platform: NodeJS.Platform = process.platform): CoreContext {
    const mode: ExecutionMode = isRoot ? "system" : "user";
-   const defaultDir = isRoot
-      ? "/usr/local/share/tycho/modules"
-      : join(env.XDG_DATA_HOME || join(homedir(), ".local", "share"), "tycho", "modules");
-   const modulesDir = env.TYCHO_MODULES_DIR || defaultDir;
+   const modulesDir = env.TYCHO_MODULES_DIR || defaultModulesDir(env, isRoot, platform);
    const channel = (env.TYCHO_CHANNEL || "stable") as Channel;
    if (!CHANNELS.includes(channel)) {
       throw new Error(`TYCHO_CHANNEL must be one of ${CHANNELS.join(", ")} (got "${env.TYCHO_CHANNEL}")`);

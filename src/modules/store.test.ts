@@ -109,7 +109,8 @@ describe("extractTgz", () => {
       expect(() => extractTgz(tgz, out())).toThrow(/links are refused/);
    });
 
-   test("keeps the executable bit of scripts", () => {
+   // Windows has no executable bit.
+   test.skipIf(process.platform === "win32")("keeps the executable bit of scripts", () => {
       const target = out();
       extractTgz(makeTgz([{ name: "package/bin/run.sh", content: "#!/bin/sh\n", mode: 0o755 }]), target);
       extractTgz(makeTgz([{ name: "package/README.md", content: "doc", mode: 0o644 }]), target);

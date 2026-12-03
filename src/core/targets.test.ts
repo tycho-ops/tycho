@@ -31,7 +31,10 @@ describe("organisations and targets shared by every module", () => {
       const solo = addTarget(orgRepo(root, "solo", "prod", "kubernetes"), env);
       expect(solo).toMatchObject({ org: "default", name: "prod", id: "default/prod" });
       expect(resolveTarget(undefined, env).target?.id).toBe("default/prod");
-      expect((lstatSync(join(env.TYCHO_CONFIG_DIR, "targets.json")).mode & 0o777).toString(8)).toBe("600");
+      if (process.platform !== "win32") {
+         // POSIX permissions only: on Windows the per-user profile ACL protects the file.
+         expect((lstatSync(join(env.TYCHO_CONFIG_DIR, "targets.json")).mode & 0o777).toString(8)).toBe("600");
+      }
    });
 
    test("the organisation comes from target.yaml, else --org; the same name may exist in two organisations", () => {
