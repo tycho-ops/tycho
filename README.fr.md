@@ -22,6 +22,20 @@ curl -fsSL https://qtrn.io/install.sh | TYCHO_MODULES="forge security" bash
 
 Aucun runtime n'est nécessaire : le cœur embarque le sien (Bun).
 
+### Windows
+
+Un `tycho.exe` natif (amd64, qui tourne aussi sur arm64 par émulation) s'installe depuis
+PowerShell, sans WSL ni droits administrateur :
+
+```powershell
+irm https://qtrn.io/install.ps1 | iex
+```
+
+L'installeur vérifie la somme SHA-256, installe dans `%LOCALAPPDATA%\Programs\tycho` et l'ajoute au
+`PATH` de l'utilisateur. Il lit les mêmes variables que `install.sh` (`TYCHO_VERSION`,
+`TYCHO_CHANNEL`, `TYCHO_MODULES`, `TYCHO_BASE_URL`, `TYCHO_INSTALL_DIR`), à définir avant, par
+exemple `$env:TYCHO_MODULES = "forge"` ; `TYCHO_NO_MODIFY_PATH=1` laisse le `PATH` intact (CI).
+
 ### Versions instables (canal next)
 
 Chaque push sur `develop` publie des pré-versions : le cœur dans la release glissante `next`,
@@ -55,8 +69,8 @@ tycho module remove forge
 | [knowledge](https://git.qtrn.io/tycho/modules/src/branch/develop/modules/knowledge) | `tycho knowledge` | Curation et synchronisation au format OKF (Open Knowledge Format) |
 | [security](https://git.qtrn.io/tycho/modules/src/branch/develop/modules/security) | `tycho security`, `tycho sec` | Audits de sécurité du code et des déploiements |
 
-Les modules sont installés dans `~/.local/share/tycho/modules` (mode utilisateur) ou
-`/usr/local/share/tycho/modules` (en root), avec un `modules.lock` qui enregistre chaque version
+Les modules sont installés dans `~/.local/share/tycho/modules` (mode utilisateur),
+`/usr/local/share/tycho/modules` (en root) ou `%LOCALAPPDATA%\tycho\modules` (Windows), avec un `modules.lock` qui enregistre chaque version
 et son intégrité.
 
 ## Organisations et cibles
@@ -86,7 +100,7 @@ dans l'organisation courante) et `-o <org>`. Après la commande, `-c` et `-o` ap
 Sélection : organisation `--org`, sinon `TYCHO_ORG`, sinon l'organisation courante ; cible
 `--target` (`nom` ou `org/nom`), sinon `TYCHO_TARGET`, sinon la cible courante de l'organisation.
 Tycho ne devine jamais. `metadata.organization` dans `target.yaml` rattache une cible à son
-organisation. Les cibles sont enregistrées dans `~/.config/tycho/targets.json`.
+organisation. Les cibles sont enregistrées dans `~/.config/tycho/targets.json` (`%APPDATA%\tycho\targets.json` sous Windows).
 
 ## Bandeau et confirmations
 
@@ -111,7 +125,7 @@ construit dont le `package.json` déclare le contrat `tycho`), à la place d'une
 | `TYCHO_REGISTRY_TOKEN` | — | Jeton pour un registre privé |
 | `TYCHO_CHANNEL` | `stable` | `next` installe les pré-versions construites depuis `develop` (instables) |
 | `TYCHO_MODULES_DIR` | voir ci-dessus | Emplacement des modules |
-| `TYCHO_CONFIG_DIR` | `~/.config/tycho` | Emplacement des cibles enregistrées |
+| `TYCHO_CONFIG_DIR` | `~/.config/tycho` (Windows : `%APPDATA%\tycho`) | Emplacement des cibles enregistrées |
 | `TYCHO_ORG` | — | Organisation de la commande, à la place de l'organisation courante |
 | `TYCHO_TARGET` | — | Cible de la commande (`nom` ou `org/nom`), à la place de la cible courante |
 | `NO_COLOR` | — | Désactive les couleurs |
@@ -130,7 +144,7 @@ bun install
 bun test              # tests unitaires (faux registre, intégrité, sûreté des archives)
 bun run typecheck
 bun run build:local   # cœur compilé dans bin/tycho
-bun run build:release # les quatre plateformes + SHA256SUMS dans dist/
+bun run build:release # les cinq plateformes (Linux, macOS, Windows) + SHA256SUMS dans dist/
 ```
 
 ## Licence

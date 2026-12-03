@@ -22,6 +22,20 @@ curl -fsSL https://qtrn.io/install.sh | TYCHO_MODULES="forge security" bash
 
 No runtime is needed: the core embeds its own (Bun).
 
+### Windows
+
+A native `tycho.exe` (amd64, also runs on arm64 through emulation) is installed from PowerShell,
+without WSL nor admin rights:
+
+```powershell
+irm https://qtrn.io/install.ps1 | iex
+```
+
+The installer verifies the SHA-256 checksum, installs into `%LOCALAPPDATA%\Programs\tycho` and adds
+it to the user `PATH`. It reads the same variables as `install.sh` (`TYCHO_VERSION`,
+`TYCHO_CHANNEL`, `TYCHO_MODULES`, `TYCHO_BASE_URL`, `TYCHO_INSTALL_DIR`), set beforehand, e.g.
+`$env:TYCHO_MODULES = "forge"`; `TYCHO_NO_MODIFY_PATH=1` leaves the `PATH` untouched (CI).
+
 ### Unstable versions (next channel)
 
 Every push on `develop` publishes pre-releases: the core as the rolling release `next`, the
@@ -55,8 +69,8 @@ tycho module remove forge
 | [knowledge](https://git.qtrn.io/tycho/modules/src/branch/develop/modules/knowledge) | `tycho knowledge` | Open Knowledge Format (OKF) curation and sync |
 | [security](https://git.qtrn.io/tycho/modules/src/branch/develop/modules/security) | `tycho security`, `tycho sec` | Security audits of code and deployments |
 
-Modules are installed in `~/.local/share/tycho/modules` (user mode) or
-`/usr/local/share/tycho/modules` (as root), with a `modules.lock` recording each version and its
+Modules are installed in `~/.local/share/tycho/modules` (user mode),
+`/usr/local/share/tycho/modules` (as root) or `%LOCALAPPDATA%\tycho\modules` (Windows), with a `modules.lock` recording each version and its
 integrity.
 
 ## Organisations and targets
@@ -85,7 +99,7 @@ them), so only the long options `--context` (alias `--target`) and `--org` are r
 Selection: organisation `--org`, else `TYCHO_ORG`, else the current one; target `--target`
 (`name` or `org/name`), else `TYCHO_TARGET`, else the organisation's current target. Tycho never
 guesses. `metadata.organization` in `target.yaml` pins a target to its organisation. Targets are
-kept in `~/.config/tycho/targets.json`.
+kept in `~/.config/tycho/targets.json` (`%APPDATA%\tycho\targets.json` on Windows).
 
 ## Banner and confirmations
 
@@ -110,7 +124,7 @@ confirmation as `ctx.confirm(action)`.
 | `TYCHO_REGISTRY_TOKEN` | — | Token for a private registry |
 | `TYCHO_CHANNEL` | `stable` | `next` installs pre-releases built from `develop` (unstable) |
 | `TYCHO_MODULES_DIR` | see above | Where modules are installed |
-| `TYCHO_CONFIG_DIR` | `~/.config/tycho` | Where targets are registered |
+| `TYCHO_CONFIG_DIR` | `~/.config/tycho` (Windows: `%APPDATA%\tycho`) | Where targets are registered |
 | `TYCHO_ORG` | — | Organisation of the command, instead of the current one |
 | `TYCHO_TARGET` | — | Target of the command (`name` or `org/name`), instead of the current one |
 | `NO_COLOR` | — | Disables colours |
@@ -129,7 +143,7 @@ bun install
 bun test              # unit tests (fake registry, integrity, archive safety)
 bun run typecheck
 bun run build:local   # compiled core in bin/tycho
-bun run build:release # the four platforms + SHA256SUMS in dist/
+bun run build:release # the five platforms (Linux, macOS, Windows) + SHA256SUMS in dist/
 ```
 
 ## Licence
